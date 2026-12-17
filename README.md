@@ -1,78 +1,55 @@
-# SATP-BA: Sistema de Alerta Temprana Pluviométrica (Provincia de Buenos Aires)
+# SATP-LP: Sistema de Alerta Temprana Pluviométrica · Provincia de La Pampa
 
-Sistema de Información Geográfica (GIS) y Gestión del Riesgo de Desastres (GRD) para el monitoreo de precipitaciones antecedentes (48h) y pronóstico predictivo (72h) para los **135 Municipios de la Provincia de Buenos Aires**, con motor cartográfico vectorial autónomo 100% local.
+Plataforma web de monitoreo hidrometeorológico, eólico e hidrológico en tiempo real para las **80 localidades de los 22 departamentos de la Provincia de La Pampa**, integrada con el **SAT Triprovincial de la Cuenca del Río V** y accesos directos a las alertas oficiales del **Servicio Meteorológico Nacional (SMN)**.
 
----
-
-## 🗺️ Características Destacadas de la Versión Actual
-
-1. **Cobertura Total de los 135 Municipios (Partidos) de PBA:**
-   - Incorpora la totalidad de los 135 municipios con coordenadas geográficas oficiales, cabeceras distritales y cuencas hidrográficas de desagüe (AMBA, Cuenca del Salado, Zona Norte, Centro, Costa Atlántica, Noroeste, Sudoeste y Sur).
-   - Buscador universal integrado con autocompletado en tiempo real para encontrar instantáneamente cualquier municipio de la provincia (ej. *La Plata, Tornquist, Pehuajó, Pergamino, Necochea, Patagones, Chascomús, La Matanza, etc.*).
-
-2. **Mapa GIS Vectorial 100% Autónomo y Local (Sin OpenStreetMap):**
-   - **No depende de servidores externos de teselas raster de OpenStreetMap** (los cuales fallan o se bloquean al correr en servidores locales, intranets o sin internet de alta velocidad).
-   - Utiliza renderizado vectorial matemático con la silueta geográfica precisa de la Provincia de Buenos Aires, el curso del Río Salado, la Bahía de Samborombón, el Mar Argentino y la proyección cartográfica exacta de cada partido.
-   - Soporta controles de zoom, paneo libre, halos semafóricos pulsantes de alerta, e inspección por cursor.
-
-3. **Matriz de Umbrales Hidrometeorológicos Oficial:**
-   - Clasificación automática en 4 niveles: **Verde**, **Amarillo**, **Naranja** y **Rojo**.
-
-4. **Sala de Comunicación del Riesgo:**
-   - Generación de comunicados preformateados para **WhatsApp**, **Telegram** y **Ficha Técnica Oficial descargable** para Defensa Civil y medios de comunicación.
+Funciona 100% en el navegador (aplicación estática React + Vite), sin servidor ni claves API privadas requeridas, lista para publicarse en **GitHub Pages**.
 
 ---
 
-## 🚀 Guía de Instalación y Ejecución Local en tu Computadora (Python / Streamlit)
+## Funcionalidades Principales
 
-### 1. Requisitos Previos
-- **Python 3.10** o superior instalado.
+- **Pantallazo Rápido en Tiempo Real (Portada):** Detección automática de localidades con precipitación o tormentas activas en el momento (Open-Meteo `current` + códigos WMO), resumen de últimas 3h, próximas 3h y 24h, junto con acceso directo al Sistema de Alerta Temprana del SMN, Avisos a Muy Corto Plazo, Radar y Satélite.
+- **Mapa Cartográfico Vectorial de La Pampa:** Cobertura de 80 localidades con capas interactivas de lluvia observada (24h/48h), pronóstico (24h/48h/72h), humedad real del suelo (0–7 cm y 7–28 cm en m³/m³), ráfagas de viento y superposición en vivo de estaciones INA de la Cuenca del Río V.
+- **Integración Cuenca del Río V:** Pestaña dedicada con la web oficial del SAT Cuenca del Río V integrada y vista de cruce hidrológico con la saturación de suelos del norte pampeano.
+- **Carga de Reportes Locales (Excel / Manual):** Permite cargar mediciones oficiales de pluviómetros o anemómetros locales con caducidad automática a las 24 horas.
+- **Informe Ejecutivo Provincial:** Vista consolidada con alertas, balance 24h, humedad del suelo (con detalle de localidades saturadas), pronóstico 72h, matriz regional y sección de Cuenca del Río V, exportable en **PDF/HTML imprimible**, **CSV** y **parte para WhatsApp**.
+- **Sala de Comunicación del Riesgo:** Generación de comunicados listos para WhatsApp, Telegram y ficha técnica descargable.
 
-### 2. Clonar o Descargar el Proyecto
+---
+
+## Publicar en GitHub Pages (automático)
+
+Este repositorio ya incluye el flujo de trabajo `.github/workflows/deploy.yml` y rutas relativas (`base: './'` en `vite.config.ts`):
+
+1. Subí el repositorio a GitHub.
+2. Ingresá a **Settings → Pages** en tu repositorio.
+3. En **Build and deployment → Source**, seleccioná **GitHub Actions**.
+4. En el siguiente push a `main` (o ejecutando el workflow manualmente desde la pestaña **Actions**), tu sitio quedará publicado automáticamente en `https://<tu-usuario>.github.io/<nombre-del-repo>/`.
+
+---
+
+## Ejecución Local
+
+Requisitos: **Node.js 20+** (recomendado Node 22).
+
 ```bash
-cd satp-ba
+npm install
+npm run dev
 ```
 
-### 3. Crear y Activar un Entorno Virtual
-- **En Linux / macOS:**
-  ```bash
-  python3 -m venv venv
-  source venv/bin/activate
-  ```
+La aplicación quedará disponible en `http://localhost:3000`.
 
-- **En Windows (PowerShell / Símbolo de Sistema):**
-  ```powershell
-  python -m venv venv
-  venv\Scripts\activate
-  ```
+Para generar la compilación de producción:
 
-### 4. Instalar Dependencias
 ```bash
-pip install -r requirements.txt
+npm run build
+npm run preview
 ```
-
-### 5. Iniciar la Aplicación
-```bash
-streamlit run app.py
-```
-La aplicación abrirá automáticamente en tu navegador en `http://localhost:8501`.
 
 ---
 
-## 📂 Arquitectura de Archivos
+## Fuentes de Datos Públicas
 
-- `app.py`: Tablero de control en Streamlit con mapa GIS vectorial autónomo local (sin OSM), buscador de los 135 municipios, series temporales Plotly y sala de comunicación.
-- `satp_core.py`: Catálogo de los 135 municipios de PBA con coordenadas y cuencas, integración con Open-Meteo, cálculo de métricas de series temporales y motor de alertas.
-- `src/`: Aplicación Web React + TypeScript + Tailwind con motor cartográfico SVG de alta resolución ejecutándose en el entorno de desarrollo.
-- `requirements.txt`: Dependencias Python fijadas (`streamlit`, `plotly`, `pandas`, `requests`, `numpy`).
-
----
-
-## 🚦 Matriz Operativa de Decisión
-
-| Nivel | Color | Criterio Pluviométrico | Acción de Protección Civil |
-| :--- | :--- | :--- | :--- |
-| **VERDE** | `#16A34A` | Lluvia 24h &lt; 15 mm y Pronóstico 72h &lt; 20 mm | Vigilancia meteorológica pasiva y mantenimiento ordinario. |
-| **AMARILLO** | `#EAB308` | Lluvia 24h entre 15 y 40 mm ó Pico &gt; 20 mm/h | Limpieza de sumideros y guardia preventiva en pasos bajo nivel. |
-| **NARANJA** | `#EA580C` | Lluvia 24h entre 40 y 70 mm ó Pico &gt; 35 mm/h | Alistamiento de cuadrillas, control de compuertas y bombas pluviales. |
-| **ROJO** | `#DC2626` | Lluvia 24h &gt; 70 mm, ó Acumulado 72h &gt; 100 mm, ó Pico &gt; 50 mm/h | Activación del COE, apertura de centros de evacuados y rescate pluvial. |
+- **Open-Meteo API:** Precipitación actual, códigos WMO, pronóstico horario 72h, historial 48h, ráfagas a 10m y humedad volumétrica del suelo (0–7 cm y 7–28 cm).
+- **SAT Triprovincial Cuenca del Río V:** Niveles hidrométricos INA, variaciones y ventana de tránsito de onda hacia el norte de La Pampa.
+- **Servicio Meteorológico Nacional (SMN):** Enlaces directos oficiales a Alertas, Avisos a Muy Corto Plazo, Radar y Satélite.

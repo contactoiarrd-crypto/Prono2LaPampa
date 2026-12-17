@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { MunicipalityStatus, MapLayerMode, FieldReportOverride, ActiveTab, RioVSummary } from './types/satp';
 import { LOCALIDADES_LA_PAMPA } from './data/municipalities';
 import {
@@ -63,6 +63,30 @@ export default function App() {
   const [rioVError, setRioVError] = useState<string | null>(null);
   const [showRioVOverlay, setShowRioVOverlay] = useState<boolean>(true);
 
+  // Actualización automática periódica (en minutos: 5, 10, 15 o 0 = manual)
+  const [autoRefreshMinutes, setAutoRefreshMinutes] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem('satp_lp_auto_refresh_min');
+      if (saved !== null) {
+        const parsed = Number(saved);
+        if ([0, 5, 10, 15].includes(parsed)) return parsed;
+      }
+    } catch {
+      // ignorar errores de almacenamiento
+    }
+    return 5;
+  });
+  const lastRefreshMsRef = useRef<number>(Date.now());
+
+  const handleChangeAutoRefresh = (minutes: number) => {
+    setAutoRefreshMinutes(minutes);
+    try {
+      localStorage.setItem('satp_lp_auto_refresh_min', String(minutes));
+    } catch {
+      // ignorar errores de almacenamiento
+    }
+  };
+
   const loadData = useCallback(async () => {
     setIsLoading(true);
     try {
@@ -70,6 +94,7 @@ export default function App() {
 
       setStatuses(liveStatuses);
       setLiveLatencyMs(responseTimeMs);
+      lastRefreshMsRef.current = Date.now();
       setLastFetchTime(new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
 
       setSelectedStatus((prev) => {
@@ -120,6 +145,33 @@ export default function App() {
     loadData();
     loadRioVData();
   }, [loadData, loadRioVData]);
+
+  // Refresco automático en vivo de Open-Meteo + SAT Cuenca Río V (pausa si la pestaña está oculta y actualiza al volver)
+  useEffect(() => {
+    if (autoRefreshMinutes <= 0) return;
+    const intervalMs = autoRefreshMinutes * 60 * 1000;
+
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        handleRefreshAll();
+      }
+    }, intervalMs);
+
+    const handleVisibilityChange = () => {
+      if (
+        document.visibilityState === 'visible' &&
+        Date.now() - lastRefreshMsRef.current >= intervalMs
+      ) {
+        handleRefreshAll();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [autoRefreshMinutes, handleRefreshAll]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -323,6 +375,21 @@ export default function App() {
                         <span className="font-mono text-slate-600">
                           Actualizado {lastFetchTime} ({liveLatencyMs} ms)
                         </span>
+                        <span>·</span>
+                        <label className="inline-flex items-center gap-1 text-slate-600">
+                          <span>Auto:</span>
+                          <select
+                            aria-label="Frecuencia de actualización automática"
+                            value={autoRefreshMinutes}
+                            onChange={(e) => handleChangeAutoRefresh(Number(e.target.value))}
+                            className="bg-slate-50 border border-slate-200 rounded px-1.5 py-0.5 text-xs font-semibold text-[#1e3a8a] cursor-pointer focus:outline-none focus:border-sky-500"
+                          >
+                            <option value={5}>cada 5 min</option>
+                            <option value={10}>cada 10 min</option>
+                            <option value={15}>cada 15 min</option>
+                            <option value={0}>manual</option>
+                          </select>
+                        </label>
                         <span>·</span>
                         <button
                           onClick={handleInspectRawApi}

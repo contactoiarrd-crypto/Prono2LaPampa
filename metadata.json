@@ -1,0 +1,8 @@
+{
+  "name": "Remix SATP-La Pampa: Alerta Temprana Pluviométrica",
+  "description": "Sistema de Alerta Temprana Pluviométrica y Gestión del Riesgo Hidrometeorológico para la Provincia de La Pampa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
